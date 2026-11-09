@@ -31,6 +31,7 @@ helm upgrade --install grafana grafana-community/grafana \
   --version 14.0.1 -n logging \
   -f manifests/real/logs/grafana-values.yaml --wait
 
+# Сначала создать Secret food-diary-telegram: см. ../alerts/README.md.
 helm upgrade --install vmalert-logs vm/victoria-metrics-alert \
   --version 0.51.0 -n logging \
   -f manifests/real/logs/vmalert-values.yaml --wait

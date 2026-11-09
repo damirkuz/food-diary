@@ -42,6 +42,16 @@ server:
 alertmanager:
   enabled: true
   fullnameOverride: alertmanager-logs
+  image:
+    tag: v0.34.1
+  extraVolumes:
+    - name: telegram
+      secret:
+        secretName: food-diary-telegram
+  extraVolumeMounts:
+    - name: telegram
+      mountPath: /etc/alertmanager/telegram
+      readOnly: true
   resources:
     requests:
       cpu: 25m
@@ -57,10 +67,29 @@ alertmanager:
       resolve_timeout: 5m
     route:
       receiver: local-only
-      group_by: [alertname, service.name]
+      group_by: [alertname, service, environment]
       group_wait: 5s
       group_interval: 30s
       repeat_interval: 4h
-    # Алерты доступны в интерфейсе Alertmanager, внешние уведомления не отправляются.
+      routes:
+        - receiver: telegram
+          matchers:
+            - 'source="metrics"'
+            - 'service="food-diary"'
+          group_wait: 10s
+    # Старые алерты по логам остаются в интерфейсе без дублирующих сообщений.
     receivers:
       - name: local-only
+      - name: telegram
+        telegram_configs:
+          - bot_token_file: /etc/alertmanager/telegram/bot-token
+            chat_id_file: /etc/alertmanager/telegram/chat-id
+            send_resolved: true
+            parse_mode: ""
+            message: |
+              [{{ .Status | toUpper }}] {{ .CommonLabels.service }} / {{ .CommonLabels.environment }}
+              {{ range .Alerts }}
+              {{ .Annotations.summary }}
+              {{ .Annotations.description }}
+              {{ if .Labels.demo }}ДЕМОНСТРАЦИЯ: временный порог, исходные метрики приложения.{{ end }}
+              {{ end }}

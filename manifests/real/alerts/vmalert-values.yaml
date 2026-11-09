@@ -1,0 +1,120 @@
+# Helm-чарт vm/victoria-metrics-alert версии 0.51.0.
+serviceAccount:
+  create: true
+  automountToken: false
+
+server:
+  fullnameOverride: vmalert-metrics
+  service:
+    clusterIP: ""
+  image:
+    tag: v1.154.0
+  datasource:
+    url: http://vmsingle-victoria-metrics-single-server.metrics.svc.cluster.local:8428
+  remoteWrite:
+    url: http://vmsingle-victoria-metrics-single-server.metrics.svc.cluster.local:8428
+  notifier:
+    url: http://alertmanager-logs.logging.svc.cluster.local:9093
+  extraArgs:
+    rule.evalDelay: 15s
+  podAnnotations:
+    prometheus.io/scrape: "true"
+    prometheus.io/port: "8880"
+    prometheus.io/path: /metrics
+  podSecurityContext:
+    enabled: true
+    runAsNonRoot: true
+    runAsUser: 65534
+    runAsGroup: 65534
+    seccompProfile:
+      type: RuntimeDefault
+  securityContext:
+    enabled: true
+    allowPrivilegeEscalation: false
+    readOnlyRootFilesystem: true
+    capabilities:
+      drop: [ALL]
+  resources:
+    requests:
+      cpu: 25m
+      memory: 64Mi
+    limits:
+      cpu: 200m
+      memory: 128Mi
+  config:
+    alerts:
+      groups:
+        - name: food-diary-metrics
+          type: prometheus
+          interval: 15s
+          labels:
+            service: food-diary
+            environment: prod
+            source: metrics
+          rules:
+            - alert: FoodDiaryScenarioUnavailable
+              expr: |
+                max(
+                  (food_diary_probe_success{namespace="metrics",pod=~"food-diary-prober-.*"} == 0)
+                  or (time() - food_diary_probe_last_completed_timestamp_seconds{namespace="metrics",pod=~"food-diary-prober-.*"} > 60)
+                  or absent_over_time(food_diary_probe_success{namespace="metrics",pod=~"food-diary-prober-.*"}[1m])
+                  or absent_over_time(food_diary_probe_last_completed_timestamp_seconds{namespace="metrics",pod=~"food-diary-prober-.*"}[1m])
+                )
+              for: 1m
+              labels:
+                severity: critical
+              annotations:
+                summary: "Сценарий food-diary не подтверждается"
+                description: "Проверка не проходит, устарела более чем на 60 секунд или отсутствует; условие сохраняется 1 минуту."
+
+            - alert: FoodDiaryHigh5xx
+              expr: |
+                (
+                  sum(increase(http_server_requests_seconds_count{namespace="food-diary-prod",http_scope="api",traffic="user",status=~"5.."}[5m]))
+                  / sum(increase(http_server_requests_seconds_count{namespace="food-diary-prod",http_scope="api",traffic="user",status=~"[23]..|5.."}[5m]))
+                  > 0.05
+                )
+                and
+                (
+                  sum(increase(http_server_requests_seconds_count{namespace="food-diary-prod",http_scope="api",traffic="user",status=~"[23]..|5.."}[5m])) >= 20
+                )
+              for: 2m
+              labels:
+                severity: warning
+              annotations:
+                summary: "Высокая доля HTTP 5xx в food-diary"
+                description: "Более 5% серверных ошибок за 5 минут при минимум 20 учтённых API-запросах; условие сохраняется 2 минуты."
+
+            - alert: FoodDiaryJvmHeapHigh
+              expr: |
+                sum by (pod) (jvm_memory_used_bytes{namespace="food-diary-prod",area="heap"})
+                / sum by (pod) (jvm_memory_max_bytes{namespace="food-diary-prod",area="heap"} > 0)
+                > 0.85
+              for: 5m
+              labels:
+                severity: warning
+              annotations:
+                summary: "Высокое заполнение JVM heap"
+                description: "Heap Pod {{ $labels.pod }} занят более чем на 85% не менее 5 минут."
+
+            - alert: FoodDiaryExternalLookupErrors
+              expr: |
+                (
+                  sum(increase(food_diary_nutrition_lookups_total{namespace="food-diary-prod",outcome="external_error",cached="false"}[5m]))
+                  / sum(increase(food_diary_nutrition_lookups_total{namespace="food-diary-prod",cached="false"}[5m]))
+                  > 0.20
+                )
+                and
+                (
+                  sum(increase(food_diary_nutrition_lookups_total{namespace="food-diary-prod",outcome="external_error",cached="false"}[5m])) >= 3
+                )
+              for: 1m
+              labels:
+                severity: warning
+              annotations:
+                summary: "Частые ошибки внешнего поиска продуктов"
+                description: "Не менее 3 external_error и более 20% ошибок среди поисков без кеша за 5 минут; условие сохраняется 1 минуту."
+
+# Используется общий Alertmanager из релиза vmalert-logs.
+alertmanager:
+  enabled: false
