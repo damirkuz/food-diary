@@ -1,6 +1,7 @@
 package ru.kuzdikenov.fooddiary.service.nutrition
 
 import com.fasterxml.jackson.annotation.JsonProperty
+import org.slf4j.LoggerFactory
 import org.springframework.beans.factory.annotation.Qualifier
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty
 import org.springframework.core.annotation.Order
@@ -14,13 +15,15 @@ import ru.kuzdikenov.fooddiary.dto.ProductLookup
 import ru.kuzdikenov.fooddiary.exception.ExternalNutritionLookupException
 
 @Component
-@Order(2)
+@Order(3)
 @ConditionalOnProperty(prefix = "provider.open-food-facts", name = ["enabled"], havingValue = "true")
 class OpenFoodFactsNutritionProvider(
     @Qualifier("externalRestClientBuilder")
     restClientBuilder: RestClient.Builder,
     properties: OpenFoodFactsProperties,
 ) : NutritionProvider {
+
+    private val log = LoggerFactory.getLogger(javaClass)
 
     private val restClient = restClientBuilder
         .baseUrl(properties.baseUrl)
@@ -43,6 +46,7 @@ class OpenFoodFactsNutritionProvider(
                 .retrieve()
                 .body<OpenFoodFactsSearchResponse>()
         } catch (ex: RestClientException) {
+            log.warn("Open Food Facts search failed: {}", ex.toString())
             throw ExternalNutritionLookupException()
         }
 

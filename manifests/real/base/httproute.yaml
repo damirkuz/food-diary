@@ -6,7 +6,7 @@ spec:
   parentRefs:
     - name: food-diary-gateway
   hostnames:
-    - food-diary.local
+    - food-diary.prod
   rules:
     - backendRefs:
         - name: food-diary-service

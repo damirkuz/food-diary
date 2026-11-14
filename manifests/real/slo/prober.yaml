@@ -33,7 +33,7 @@ spec:
             - name: PROBE_BASE_URL
               value: http://food-diary-door-prod.envoy-gateway-system.svc.cluster.local
             - name: PROBE_HOST
-              value: food-diary.local
+              value: food-diary.prod
             - name: PROBE_INTERVAL_SECONDS
               value: "15"
             - name: PROBE_TIMEOUT_SECONDS

@@ -12,6 +12,8 @@ data:
   REDIS_PORT: "6379"
   # Кеш шаблонов FreeMarker: false при разработке, true на проде
   FREEMARKER_CACHE: "false"
+  # Внешний поиск продуктов: FatSecret (primary, US-датасет) и Open Food Facts (fallback)
+  FATSECRET_ENABLED: "true"
   # Внешний поиск продуктов через Open Food Facts (без API-ключа)
   OPEN_FOOD_FACTS_ENABLED: "true"
   SYNTHETIC_USERS: "slo-probe@food-diary.local"

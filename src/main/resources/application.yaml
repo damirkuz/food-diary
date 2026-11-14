@@ -42,6 +42,12 @@ spring:
       time_format: iso
 
 provider:
+  fat-secret:
+    base-url: https://platform.fatsecret.com/rest/server.api
+    token-url: https://oauth.fatsecret.com/connect/token
+    client-id: ${FATSECRET_CLIENT_ID:}
+    client-secret: ${FATSECRET_CLIENT_SECRET:}
+    enabled: ${FATSECRET_ENABLED:false}
   open-food-facts:
     base-url: https://world.openfoodfacts.org
     enabled: ${OPEN_FOOD_FACTS_ENABLED:true}

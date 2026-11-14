@@ -4,4 +4,4 @@ metadata:
   name: food-diary-route
 spec:
   hostnames:
-    - test.food-diary.local
+    - food-diary.test

@@ -13,7 +13,7 @@ from client import DiaryClient, ScenarioError
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--base-url', default='http://127.0.0.1:18080')
-    parser.add_argument('--host', default='food-diary.local')
+    parser.add_argument('--host', default='food-diary.prod')
     parser.add_argument('--namespace', default='metrics')
     args = parser.parse_args()
     raw = subprocess.run(['kubectl', '-n', args.namespace, 'get', 'secret', 'food-diary-prober',
