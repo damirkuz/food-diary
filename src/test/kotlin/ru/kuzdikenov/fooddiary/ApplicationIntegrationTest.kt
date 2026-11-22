@@ -175,6 +175,22 @@ class ApplicationIntegrationTest {
     }
 
     @Test
+    fun `prometheus exports HTTP counts and duration buckets by build version`() {
+        val versionResponse = restTemplate.getForEntity("$baseUrl/version", String::class.java)
+        assertEquals(HttpStatus.OK, versionResponse.statusCode)
+        val version = objectMapper.readTree(versionResponse.body!!).path("version").asString()
+
+        val metricsResponse = restTemplate.getForEntity("$managementUrl/actuator/prometheus", String::class.java)
+        assertEquals(HttpStatus.OK, metricsResponse.statusCode)
+        val releaseSeries = metricsResponse.body!!.lineSequence().filter {
+            it.contains("uri=\"/version\"") && it.contains("version=\"$version\"")
+        }.toList()
+
+        assertTrue(releaseSeries.any { it.startsWith("http_server_requests_seconds_count{") })
+        assertTrue(releaseSeries.any { it.startsWith("http_server_requests_seconds_bucket{") })
+    }
+
+    @Test
     fun `successful domain counters increase only after commit`() {
         val names = listOf("food.diary.registrations", "food.diary.products.creations", "food.diary.entries.creations")
         val before = names.map { counter(it) }

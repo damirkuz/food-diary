@@ -45,6 +45,7 @@ class SecurityConfig(
                 auth
                     .requestMatchers(
                         "/",
+                        "/version",
                         "/login",
                         "/register",
                         "/css/**",

@@ -71,6 +71,14 @@ logging:
         "[service.name]": ${spring.application.name}
 
 management:
+  metrics:
+    distribution:
+      percentiles-histogram:
+        http.server.requests: true
+      minimum-expected-value:
+        http.server.requests: 1ms
+      maximum-expected-value:
+        http.server.requests: 5s
   server:
     port: 8081
   endpoints:

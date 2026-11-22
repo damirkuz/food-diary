@@ -12,8 +12,14 @@ plugins {
 }
 
 group = "ru.kuzdikenov"
-version = "1.0.4"
+version = providers.gradleProperty("appVersion").filter { it.isNotBlank() }.orElse("1.0.4").get()
 description = "semester-work-spring"
+
+springBoot {
+    buildInfo {
+        excludes.set(setOf("time"))
+    }
+}
 
 java {
     toolchain {

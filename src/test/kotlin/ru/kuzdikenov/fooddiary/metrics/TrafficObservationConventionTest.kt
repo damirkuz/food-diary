@@ -4,11 +4,13 @@ import jakarta.servlet.FilterChain
 import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Test
+import org.springframework.boot.info.BuildProperties
 import org.springframework.http.server.observation.ServerRequestObservationContext
 import org.springframework.mock.web.MockHttpServletRequest
 import org.springframework.mock.web.MockHttpServletResponse
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken
 import org.springframework.security.core.context.SecurityContextHolder
+import java.util.Properties
 
 class TrafficObservationConventionTest {
     @AfterEach
@@ -44,9 +46,30 @@ class TrafficObservationConventionTest {
     fun `API failure before handler mapping remains in API scope`() {
         val request = MockHttpServletRequest("GET", "/api/diary")
         val response = MockHttpServletResponse().apply { status = 500 }
-        val tags = TrafficObservationConvention()
+        val tags = TrafficObservationConvention(null)
             .getLowCardinalityKeyValues(ServerRequestObservationContext(request, response))
         assertEquals("api", tags.firstOrNull { it.key == "http_scope" }?.value)
+    }
+
+    @Test
+    fun `HTTP observations use the build version`() {
+        val build = BuildProperties(Properties().apply { setProperty("version", "1.0.10") })
+        val request = MockHttpServletRequest("GET", "/version")
+        val context = ServerRequestObservationContext(request, MockHttpServletResponse())
+
+        val tags = TrafficObservationConvention(build).getLowCardinalityKeyValues(context)
+
+        assertEquals("1.0.10", tags.firstOrNull { it.key == "version" }?.value)
+    }
+
+    @Test
+    fun `HTTP observations without build metadata use the local version`() {
+        val request = MockHttpServletRequest("GET", "/version")
+        val context = ServerRequestObservationContext(request, MockHttpServletResponse())
+
+        val tags = TrafficObservationConvention(null).getLowCardinalityKeyValues(context)
+
+        assertEquals("local", tags.firstOrNull { it.key == "version" }?.value)
     }
 
     private fun traffic(): String {
@@ -58,7 +81,7 @@ class TrafficObservationConventionTest {
         val context = ServerRequestObservationContext(request, response)
         // SecurityContext is cleared before the outer HTTP observation stops.
         SecurityContextHolder.clearContext()
-        return TrafficObservationConvention().getLowCardinalityKeyValues(context)
+        return TrafficObservationConvention(null).getLowCardinalityKeyValues(context)
             .first { it.key == "traffic" }.value
     }
 }

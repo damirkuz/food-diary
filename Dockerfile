@@ -7,7 +7,8 @@ COPY gradle ./gradle
 COPY src ./src
 
 RUN chmod +x ./gradlew
-RUN ./gradlew bootJar --no-daemon
+ARG APP_VERSION
+RUN --mount=type=cache,target=/root/.gradle ./gradlew bootJar --no-daemon -PappVersion="$APP_VERSION"
 
 FROM eclipse-temurin:25-jre-alpine
 

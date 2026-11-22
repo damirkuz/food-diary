@@ -5,6 +5,7 @@ import io.micrometer.common.KeyValues
 import jakarta.servlet.FilterChain
 import jakarta.servlet.http.HttpServletRequest
 import jakarta.servlet.http.HttpServletResponse
+import org.springframework.boot.info.BuildProperties
 import org.springframework.http.server.observation.DefaultServerRequestObservationConvention
 import org.springframework.http.server.observation.ServerRequestObservationContext
 import org.springframework.security.authentication.AnonymousAuthenticationToken
@@ -15,15 +16,18 @@ import java.util.Locale
 
 private const val TRAFFIC_ATTRIBUTE = "food-diary.observability.traffic"
 
-/** Preserve default HTTP labels; add bounded source and API scope classes. */
+/** Preserve default HTTP labels and add traffic classification, API scope, and build version. */
 @Component
-class TrafficObservationConvention : DefaultServerRequestObservationConvention() {
+class TrafficObservationConvention(build: BuildProperties?) : DefaultServerRequestObservationConvention() {
+    private val version = KeyValue.of("version", build?.version ?: "local")
+
     override fun getLowCardinalityKeyValues(context: ServerRequestObservationContext): KeyValues =
         super.getLowCardinalityKeyValues(context).and(
             KeyValue.of("traffic", context.carrier?.getAttribute(TRAFFIC_ATTRIBUTE) as? String ?: "user"),
             KeyValue.of("http_scope", if (context.carrier?.let {
                     it.requestURI.removePrefix(it.contextPath).startsWith("/api/")
-                } == true) "api" else "other")
+                } == true) "api" else "other"),
+            version,
         )
 }
 
