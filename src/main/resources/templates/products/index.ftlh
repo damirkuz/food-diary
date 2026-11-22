@@ -29,6 +29,8 @@
                     <option value="createdAt,asc" <#if sort == "createdAt,asc">selected</#if>>Сначала старые</option>
                     <option value="name,asc" <#if sort == "name,asc">selected</#if>>Название А-Я</option>
                     <option value="name,desc" <#if sort == "name,desc">selected</#if>>Название Я-А</option>
+                    <option value="caloriesPer100g,asc" <#if sort == "caloriesPer100g,asc">selected</#if>>Меньше ккал на 100 г</option>
+                    <option value="caloriesPer100g,desc" <#if sort == "caloriesPer100g,desc">selected</#if>>Больше ккал на 100 г</option>
                 </select>
             </div>
 

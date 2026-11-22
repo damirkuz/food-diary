@@ -56,11 +56,11 @@ paths:
         - name: sort
           in: query
           required: false
-          description: Поле сортировки
+          description: Поле и направление сортировки через запятую. При одинаковой калорийности продукты упорядочиваются по возрастанию ID.
           schema:
             type: string
-            enum: [createdAt,desc, createdAt,asc, name,asc, name,desc]
-            default: createdAt,desc
+            enum: ["createdAt,desc", "createdAt,asc", "name,asc", "name,desc", "caloriesPer100g,asc", "caloriesPer100g,desc"]
+            default: "createdAt,desc"
       responses:
         "200":
           description: Список продуктов успешно получен

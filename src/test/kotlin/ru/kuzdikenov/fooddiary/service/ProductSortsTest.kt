@@ -17,6 +17,19 @@ class ProductSortsTest {
     }
 
     @Test
+    fun `sorts user products by calories in both directions with stable ties`() {
+        val tieBreaker = Sort.Order.asc("id")
+        assertEquals(
+            listOf(Sort.Order.asc("caloriesPer100g"), tieBreaker),
+            ProductSorts.user("caloriesPer100g,asc").toList()
+        )
+        assertEquals(
+            listOf(Sort.Order.desc("caloriesPer100g"), tieBreaker),
+            ProductSorts.user("caloriesPer100g,desc").toList()
+        )
+    }
+
+    @Test
     fun `builds admin owner sort`() {
         val order = ProductSorts.admin("owner,asc").first()
 

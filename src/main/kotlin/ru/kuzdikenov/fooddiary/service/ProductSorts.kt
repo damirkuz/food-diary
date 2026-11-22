@@ -6,7 +6,11 @@ import ru.kuzdikenov.fooddiary.exception.ProductSortException
 object ProductSorts {
 
     fun user(sort: String): Sort {
-        return common(sort) ?: throw ProductSortException(sort)
+        return common(sort) ?: when (sort) {
+            "caloriesPer100g,asc" -> Sort.by(Sort.Order.asc("caloriesPer100g"), Sort.Order.asc("id"))
+            "caloriesPer100g,desc" -> Sort.by(Sort.Order.desc("caloriesPer100g"), Sort.Order.asc("id"))
+            else -> throw ProductSortException(sort)
+        }
     }
 
     fun admin(sort: String): Sort {
