@@ -1,0 +1,308 @@
+{
+  "uid": "food-diary-release",
+  "title": "Food Diary · релизы в test",
+  "description": "Трафик приложения и готовые поды по версиям в namespace food-diary-test.",
+  "tags": [
+    "food-diary",
+    "release",
+    "test"
+  ],
+  "schemaVersion": 39,
+  "version": 1,
+  "editable": false,
+  "graphTooltip": 1,
+  "time": {
+    "from": "now-15m",
+    "to": "now"
+  },
+  "refresh": "5s",
+  "panels": [
+    {
+      "id": 1,
+      "type": "timeseries",
+      "title": "Доля обработанных запросов по версиям",
+      "description": "Доля запросов к / и /version, обработанных каждой версией за последнюю минуту. Зеркальные запросы shadow входят в расчёт.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${metrics}"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 0,
+        "w": 12,
+        "h": 8
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percent",
+          "min": 0,
+          "custom": {
+            "drawStyle": "line",
+            "lineInterpolation": "linear",
+            "lineWidth": 2,
+            "fillOpacity": 10,
+            "showPoints": "never",
+            "spanNulls": false
+          },
+          "max": 100
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${metrics}"
+          },
+          "expr": "100 * sum by (version) (rate(http_server_requests_seconds_count{namespace=\"food-diary-test\",job=\"kubernetes-pods\",uri=~\"/|/version\",version!=\"\"}[1m])) / scalar(sum(rate(http_server_requests_seconds_count{namespace=\"food-diary-test\",job=\"kubernetes-pods\",uri=~\"/|/version\",version!=\"\"}[1m])) > 0)",
+          "legendFormat": "{{version}}",
+          "range": true
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "type": "timeseries",
+      "title": "Запросы в секунду по версиям",
+      "description": "Средняя частота запросов к / и /version за последнюю минуту.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${metrics}"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 0,
+        "w": 12,
+        "h": 8
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "reqps",
+          "min": 0,
+          "custom": {
+            "drawStyle": "line",
+            "lineInterpolation": "linear",
+            "lineWidth": 2,
+            "fillOpacity": 10,
+            "showPoints": "never",
+            "spanNulls": false
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${metrics}"
+          },
+          "expr": "sum by (version) (rate(http_server_requests_seconds_count{namespace=\"food-diary-test\",job=\"kubernetes-pods\",uri=~\"/|/version\",version!=\"\"}[1m]))",
+          "legendFormat": "{{version}}",
+          "range": true
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "type": "timeseries",
+      "title": "Доля ответов 5xx по версиям",
+      "description": "Ответы приложения 5xx на / и /version за последнюю минуту. При трафике без 5xx отображается 0%.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${metrics}"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 8,
+        "w": 12,
+        "h": 8
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percent",
+          "min": 0,
+          "custom": {
+            "drawStyle": "line",
+            "lineInterpolation": "linear",
+            "lineWidth": 2,
+            "fillOpacity": 10,
+            "showPoints": "never",
+            "spanNulls": false
+          },
+          "max": 100
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${metrics}"
+          },
+          "expr": "100 * (sum by (version) (rate(http_server_requests_seconds_count{namespace=\"food-diary-test\",job=\"kubernetes-pods\",uri=~\"/|/version\",version!=\"\",status=~\"5..\"}[1m])) or 0 * sum by (version) (rate(http_server_requests_seconds_count{namespace=\"food-diary-test\",job=\"kubernetes-pods\",uri=~\"/|/version\",version!=\"\"}[1m]))) / (sum by (version) (rate(http_server_requests_seconds_count{namespace=\"food-diary-test\",job=\"kubernetes-pods\",uri=~\"/|/version\",version!=\"\"}[1m])) > 0)",
+          "legendFormat": "{{version}}",
+          "range": true
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "type": "timeseries",
+      "title": "Задержка p95 по версиям",
+      "description": "95-й перцентиль времени обработки / и /version в приложении за последнюю минуту.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${metrics}"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 8,
+        "w": 12,
+        "h": 8
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "s",
+          "min": 0,
+          "custom": {
+            "drawStyle": "line",
+            "lineInterpolation": "linear",
+            "lineWidth": 2,
+            "fillOpacity": 10,
+            "showPoints": "never",
+            "spanNulls": false
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${metrics}"
+          },
+          "expr": "histogram_quantile(0.95, sum by (version, le) (rate(http_server_requests_seconds_bucket{namespace=\"food-diary-test\",job=\"kubernetes-pods\",uri=~\"/|/version\",version!=\"\"}[1m]))) and on(version) (sum by (version) (rate(http_server_requests_seconds_count{namespace=\"food-diary-test\",job=\"kubernetes-pods\",uri=~\"/|/version\",version!=\"\"}[1m])) > 0)",
+          "legendFormat": "{{version}}",
+          "range": true
+        }
+      ]
+    },
+    {
+      "id": 5,
+      "type": "timeseries",
+      "title": "Готовые поды с доступными метриками",
+      "description": "Число подов по версии Kubernetes, которые готовы принимать трафик и успешно отдают метрики.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${metrics}"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 16,
+        "w": 24,
+        "h": 8
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "min": 0,
+          "custom": {
+            "drawStyle": "line",
+            "lineInterpolation": "stepAfter",
+            "lineWidth": 2,
+            "fillOpacity": 10,
+            "showPoints": "never",
+            "spanNulls": false
+          },
+          "decimals": 0
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${metrics}"
+          },
+          "expr": "sum by (release_version) (up{namespace=\"food-diary-test\",job=\"kubernetes-pods\",release_version!=\"\",pod_ready=\"true\"}) or 0 * count by (release_version) (up{namespace=\"food-diary-test\",job=\"kubernetes-pods\",release_version!=\"\"})",
+          "legendFormat": "{{release_version}}",
+          "range": true
+        }
+      ]
+    }
+  ],
+  "templating": {
+    "list": [
+      {
+        "name": "metrics",
+        "label": "Источник метрик",
+        "type": "datasource",
+        "query": "prometheus",
+        "current": {
+          "selected": true,
+          "text": "VictoriaMetrics",
+          "value": "dg2ag7u8bfnk0d"
+        },
+        "refresh": 1,
+        "hide": 0,
+        "includeAll": false,
+        "multi": false
+      }
+    ]
+  }
+}

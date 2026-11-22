@@ -15,6 +15,20 @@ datasources:
         url: http://vls-victoria-logs-single-server.logging.svc.cluster.local:9428
         editable: false
 
+dashboardProviders:
+  release-dashboards.yaml:
+    apiVersion: 1
+    providers:
+      - name: releases
+        orgId: 1
+        folder: Food Diary
+        type: file
+        options:
+          path: /var/lib/grafana/dashboards/releases
+
+dashboardsConfigMaps:
+  releases: food-diary-release-dashboard
+
 persistence:
   enabled: true
   size: 1Gi

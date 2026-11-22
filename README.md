@@ -66,6 +66,10 @@ docker compose -f docker-compose.yaml -f docker-compose.prod.yaml up -d --build
 
 Файл ожидает переменные `CONTEXT_NAME`, `DOMAIN`, `IP_HOST` и внешнюю сеть `web_network` (Traefik). Чтобы порт 8080 не был опубликован на хосте (доступ только через прокси), задайте в `.env`: `APP_PORT=127.0.0.1:8080`.
 
+### Релизы в minikube
+
+Стратегию обновления в `food-diary-test` задаёт [release.yaml](manifests/real/release/release.yaml). [Инструкция по релизу](manifests/real/release/README.md) описывает команды CLI и дашборд в существующей Grafana.
+
 ### Тесты
 
 ```bash

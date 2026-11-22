@@ -1,0 +1,46 @@
+stable:
+  - backendRefs:
+      - name: ${stable}
+        port: 80
+candidate:
+  - backendRefs:
+      - name: ${candidate}
+        port: 80
+canary:
+  - backendRefs:
+      - name: ${stable}
+        port: 80
+        weight: ${stable_weight}
+      - name: ${candidate}
+        port: 80
+        weight: ${candidate_weight}
+ab:
+  - matches:
+      - headers:
+          - name: X-Audience
+            type: Exact
+            value: ${audience}
+    backendRefs:
+      - name: ${candidate}
+        port: 80
+  - backendRefs:
+      - name: ${stable}
+        port: 80
+shadow:
+  - matches:
+      - method: GET
+        path:
+          type: Exact
+          value: ${shadow_path}
+    filters:
+      - type: RequestMirror
+        requestMirror:
+          backendRef:
+            name: ${candidate}
+            port: 80
+    backendRefs:
+      - name: ${stable}
+        port: 80
+  - backendRefs:
+      - name: ${stable}
+        port: 80

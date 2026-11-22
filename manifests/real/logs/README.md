@@ -27,6 +27,7 @@ helm upgrade --install otel-logs open-telemetry/opentelemetry-collector \
   --version 0.176.0 -n logging \
   -f manifests/real/logs/otel-collector-values.yaml --wait
 
+kubectl apply -k manifests/real/logs
 helm upgrade --install grafana grafana-community/grafana \
   --version 14.0.1 -n logging \
   -f manifests/real/logs/grafana-values.yaml --wait
@@ -61,7 +62,7 @@ kubectl -n logging port-forward svc/alertmanager-logs 9093:9093
 ~~~
 
 - Victoria Logs: http://localhost:9428/select/vmui/
-- Grafana: http://localhost:3000/, источник VictoriaLogs доступен в Explore.
+- Grafana: http://localhost:3000/, источник VictoriaLogs доступен в Explore. Дашборд управления релизами использует существующий источник VictoriaMetrics. Подробности в [инструкции по релизам](../release/README.md).
 - vmalert: http://localhost:8880/vmalert/
 - Alertmanager: http://localhost:9093/
 

@@ -7,6 +7,6 @@ resources:
   - ../../base
 
 patches:
-  - path: replica-count.yaml
+  - path: deployment-patch.yaml
   - path: configmap-patch.yaml
   - path: httproute-patch.yaml
