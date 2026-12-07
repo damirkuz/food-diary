@@ -1,0 +1,26 @@
+События релизов Food Diary из ConfigMap food-diary-release, namespace food-diary-test.
+Отобраны по времени скринкаста. Колонки: таймкод видео, время МСК, запись журнала.
+
+00:42 | 00:09:01 | Started rolling for food-diary-release:1.1.0 from food-diary-release:1.0.9
+01:23 | 00:09:42 | RollingUpdate completed
+02:23 | 00:10:42 | Rolled back to food-diary-release:1.0.9
+
+03:06 | 00:11:25 | Started canary for food-diary-release:1.1.0 from food-diary-release:1.0.9
+03:27 | 00:11:46 | 10% candidate (awaiting promote or rollback)
+03:45 | 00:12:04 | 50% candidate (awaiting promote or rollback)
+03:55 | 00:12:14 | Promoted food-diary-release:1.1.0 to 100%
+04:17 | 00:12:36 | Rolled back to food-diary-release:1.0.9
+
+04:49 | 00:13:08 | Started blue-green for food-diary-release:1.1.0 from food-diary-release:1.0.9
+04:49 | 00:13:08 | Both versions ready (awaiting promote or rollback)
+05:07 | 00:13:26 | Promoted food-diary-release:1.1.0 to 100%
+05:26 | 00:13:45 | Rolled back to food-diary-release:1.0.9
+
+06:09 | 00:14:28 | Started ab for food-diary-release:1.1.0 from food-diary-release:1.0.9
+06:10 | 00:14:29 | ab configured (awaiting promote or rollback)
+06:35 | 00:14:54 | Promoted food-diary-release:1.1.0 to 100%
+07:03 | 00:15:22 | Rolled back to food-diary-release:1.0.9
+
+07:40 | 00:15:59 | Started shadow for food-diary-release:1.1.0 from food-diary-release:1.0.9
+07:40 | 00:15:59 | shadow configured (awaiting promote or rollback)
+08:10 | 00:16:29 | Promoted food-diary-release:1.1.0 to 100%

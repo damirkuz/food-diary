@@ -43,4 +43,5 @@ out/
 .env
 sre/*.zip
 sre/*
+!sre/sre_kuzdikenov_hw[1-9]/
 docs/*

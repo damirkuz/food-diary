@@ -1,0 +1,37 @@
+2026-12-07T18:49:35+03:00
+Context: food-diary-demo / namespace: food-diary-test
+Kubernetes server v1.37.0
+Controller docker.io/envoyproxy/gateway:v1.10.0
+NAME                                                              READY   STATUS    RESTARTS        AGE
+envoy-food-diary-test-food-diary-gateway-8c735527-69955d6dgthwm   2/2     Running   2 (2m25s ago)   14d
+NAME                   TYPE       CLUSTER-IP       EXTERNAL-IP   PORT(S)        AGE
+food-diary-door-test   NodePort   10.102.182.101   <none>        80:32444/TCP   14d
+NAME                   READY   UP-TO-DATE   AVAILABLE   AGE
+food-diary             2/2     2            2           14d
+food-diary-candidate   2/2     2            2           14d
+NAME       READY   AGE
+postgres   1/1     14d
+redis      1/1     14d
+NAME                                    IMAGE                      IMAGE_ID
+food-diary-candidate-6c45f6d566-pvktj   food-diary-release:1.1.0   sha256:956eed9c82f9810af4effe9341f7b8717a94bd7d15e3deab1fc46abbffe572ba
+food-diary-candidate-6c45f6d566-zn6zm   food-diary-release:1.1.0   sha256:956eed9c82f9810af4effe9341f7b8717a94bd7d15e3deab1fc46abbffe572ba
+food-diary-fdbf44686-7smn2              food-diary-release:1.0.9   sha256:898a1f3c987e776f50720f28b0daf693a622410f7e1f86b87be4078e57f78980
+food-diary-fdbf44686-8vfn7              food-diary-release:1.0.9   sha256:898a1f3c987e776f50720f28b0daf693a622410f7e1f86b87be4078e57f78980
+NAME                           TYPE        CLUSTER-IP     EXTERNAL-IP   PORT(S)   AGE
+food-diary-service             ClusterIP   10.99.250.33   <none>        80/TCP    14d
+food-diary-candidate-service   ClusterIP   10.96.241.38   <none>        80/TCP    14d
+food-diary-service ready endpoint 10.244.0.10 (food-diary-fdbf44686-7smn2)
+food-diary-service ready endpoint 10.244.0.5 (food-diary-fdbf44686-8vfn7)
+food-diary-candidate-service ready endpoint 10.244.0.12 (food-diary-candidate-6c45f6d566-pvktj)
+food-diary-candidate-service ready endpoint 10.244.0.7 (food-diary-candidate-6c45f6d566-zn6zm)
+Existing Gateway food-diary-gateway UID 5ff700d1-f6a5-4c3a-ba9d-d54637919b45 generation 3
+Gateway Accepted=True (Accepted)
+Gateway Programmed=False (AddressNotAssigned)
+HTTPRoute Accepted=True, ResolvedRefs=True
+HTTPRoute backend food-diary-service weight 90
+HTTPRoute backend food-diary-candidate-service weight 10
+Access path: 127.0.0.1:63547 -> service/food-diary-door-test:80 (Host: food-diary.test)
+1.0.9: 180 / 200 (90.0%)
+1.1.0: 20 / 200 (10.0%)
+Errors: 0
+HTTPRoute unchanged throughout the measurement
